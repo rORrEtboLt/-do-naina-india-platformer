@@ -20,32 +20,24 @@ void GameHUD::_ready() {
 	}
 	set_layer(10);
 
-	// Smog vignette behind the widgets
-	smog_overlay = memnew(ColorRect);
-	smog_overlay->set_position(Vector2(0, 0));
-	smog_overlay->set_size(Vector2(1280, 720));
-	smog_overlay->set_color(Color(0.45, 0.42, 0.36, 0.0));
-	smog_overlay->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
-	add_child(smog_overlay);
+	// Bond bar
+	ColorRect *bond_bg = memnew(ColorRect);
+	bond_bg->set_position(Vector2(20, 18));
+	bond_bg->set_size(Vector2(260, 26));
+	bond_bg->set_color(Color(0, 0, 0, 0.45));
+	add_child(bond_bg);
 
-	// Hope bar
-	ColorRect *hope_bg = memnew(ColorRect);
-	hope_bg->set_position(Vector2(20, 18));
-	hope_bg->set_size(Vector2(260, 26));
-	hope_bg->set_color(Color(0, 0, 0, 0.45));
-	add_child(hope_bg);
+	bond_fill = memnew(ColorRect);
+	bond_fill->set_position(Vector2(23, 21));
+	bond_fill->set_size(Vector2(0, 20));
+	bond_fill->set_color(Color(0.95, 0.45, 0.5));
+	add_child(bond_fill);
 
-	hope_fill = memnew(ColorRect);
-	hope_fill->set_position(Vector2(23, 21));
-	hope_fill->set_size(Vector2(127, 20));
-	hope_fill->set_color(Color(0.9, 0.7, 0.2));
-	add_child(hope_fill);
-
-	hope_label = memnew(Label);
-	hope_label->set_position(Vector2(292, 16));
-	hope_label->add_theme_font_size_override("font_size", 20);
-	hope_label->set_text("Hope 50");
-	add_child(hope_label);
+	bond_label = memnew(Label);
+	bond_label->set_position(Vector2(292, 16));
+	bond_label->add_theme_font_size_override("font_size", 20);
+	bond_label->set_text("Bond 0");
+	add_child(bond_label);
 
 	// Event messages
 	message_label = memnew(Label);
@@ -62,14 +54,14 @@ void GameHUD::_ready() {
 	hint_label = memnew(Label);
 	hint_label->set_position(Vector2(20, 682));
 	hint_label->add_theme_font_size_override("font_size", 16);
-	hint_label->add_theme_color_override("font_color", Color(1, 1, 1, 0.7));
-	hint_label->set_text("A/D or Arrows: move   Space/W: jump   E: comfort your dog");
+	hint_label->add_theme_color_override("font_color", Color(1, 1, 1, 0.75));
+	hint_label->set_text("A/D or Arrows: move   Space/W: jump   E: throw the ball / pet Buster");
 	add_child(hint_label);
 
 	// On-screen controls for touch devices
 	add_child(memnew(TouchControls));
 
-	// Ending screen (hidden until the summit)
+	// Chapter-end screen
 	end_overlay = memnew(ColorRect);
 	end_overlay->set_position(Vector2(0, 0));
 	end_overlay->set_size(Vector2(1280, 720));
@@ -78,8 +70,8 @@ void GameHUD::_ready() {
 	add_child(end_overlay);
 
 	end_label = memnew(Label);
-	end_label->set_position(Vector2(0, 230));
-	end_label->set_size(Vector2(1280, 260));
+	end_label->set_position(Vector2(0, 200));
+	end_label->set_size(Vector2(1280, 320));
 	end_label->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	end_label->add_theme_font_size_override("font_size", 26);
 	end_label->add_theme_color_override("font_color", Color(1, 0.95, 0.85));
@@ -93,37 +85,32 @@ void GameHUD::_process(double p_delta) {
 	}
 
 	if (TouchControls::active()) {
-		hint_label->set_text("Hold the arrows to walk, the up button to jump, the heart to comfort your dog");
+		hint_label->set_text("Arrows to walk, up to jump, heart to throw the ball or pet Buster");
 	}
 
-	double hope = player->get_hope();
-	hope_fill->set_size(Vector2(254.0 * hope / 100.0, 20));
-	hope_fill->set_color(Color(0.85, 0.25, 0.2).lerp(Color(0.3, 0.75, 0.3), hope / 100.0));
-	hope_label->set_text(String("Hope ") + String::num_int64((int64_t)Math::round(hope)));
+	double bond = player->get_bond();
+	bond_fill->set_size(Vector2(254.0 * bond / 100.0, 20));
+	bond_fill->set_color(Color(0.9, 0.55, 0.45).lerp(Color(0.95, 0.3, 0.45), bond / 100.0));
+	bond_label->set_text(String("Bond ") + String::num_int64((int64_t)Math::round(bond)));
 
 	message_label->set_text(player->get_active_message());
-
-	double target = player->in_smog() ? 0.22 : 0.0;
-	Color sc = smog_overlay->get_color();
-	sc.a = Math::move_toward((double)sc.a, target, p_delta * 0.5);
-	smog_overlay->set_color(sc);
 
 	if (player->is_finished()) {
 		if (!end_shown) {
 			end_shown = true;
 			end_overlay->set_visible(true);
 			end_label->set_visible(true);
-			String text = String("You reached the high mountains - clean air, cold water, open sky.\n\n") +
-					"India is both of the roads you walked today:\n" +
-					"the wounds we must heal, and the wonder we must protect.\n\n" +
-					"Final hope: " + String::num_int64((int64_t)Math::round(hope)) +
-					"      Plastic cleaned: " + String::num_int64(player->get_plastic_cleaned()) +
-					"      Dog comforted: " + String::num_int64(player->get_dog_comforted()) + " times\n\n" +
-					"Be the change. Jai Hind!";
+			String text = String("Buster never learned fetch.\nYou learned to play his way.\n\n") +
+					"Skill unlocked: FRIENDSHIP\n\n" +
+					"Balls thrown: " + String::num_int64(player->get_throws()) +
+					"      Balls he brought back: 0" +
+					"      Pets: " + String::num_int64(player->get_pets()) + "\n\n" +
+					"- Chapter 1 of Adventures with Buster -\n" +
+					"Next: whistles in a crowd, street-dog friends, monkey chases at the farm...";
 			end_label->set_text(text);
 		}
 		Color ec = end_overlay->get_color();
-		ec.a = Math::move_toward((double)ec.a, 0.65, p_delta * 0.4);
+		ec.a = Math::move_toward((double)ec.a, 0.62, p_delta * 0.35);
 		end_overlay->set_color(ec);
 	}
 }

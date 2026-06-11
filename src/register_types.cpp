@@ -1,12 +1,9 @@
 #include "register_types.h"
 
-#include "checkpoint.h"
-#include "collectible.h"
-#include "dog_companion.h"
-#include "hazard.h"
+#include "ball.h"
+#include "buster.h"
 #include "hud.h"
 #include "level_builder.h"
-#include "moving_platform.h"
 #include "player.h"
 #include "touch_controls.h"
 
@@ -21,11 +18,8 @@ void initialize_india_platformer(ModuleInitializationLevel p_level) {
 		return;
 	}
 	ClassDB::register_class<Player>();
-	ClassDB::register_class<DogCompanion>();
-	ClassDB::register_class<Hazard>();
-	ClassDB::register_class<Collectible>();
-	ClassDB::register_class<Checkpoint>();
-	ClassDB::register_class<MovingPlatform>();
+	ClassDB::register_class<Buster>();
+	ClassDB::register_class<Ball>();
 	ClassDB::register_class<GameHUD>();
 	ClassDB::register_class<TouchControls>();
 	ClassDB::register_class<LevelBuilder>();

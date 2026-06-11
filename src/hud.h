@@ -1,5 +1,5 @@
-#ifndef INDIA_HUD_H
-#define INDIA_HUD_H
+#ifndef BUSTER_HUD_H
+#define BUSTER_HUD_H
 
 #include <godot_cpp/classes/canvas_layer.hpp>
 
@@ -13,13 +13,12 @@ class GameHUD : public CanvasLayer {
 	GDCLASS(GameHUD, CanvasLayer)
 
 	Player *player = nullptr;
-	Label *hope_label = nullptr;
-	ColorRect *hope_fill = nullptr;
+	Label *bond_label = nullptr;
+	ColorRect *bond_fill = nullptr;
 	Label *message_label = nullptr;
-	ColorRect *smog_overlay = nullptr;
+	Label *hint_label = nullptr;
 	ColorRect *end_overlay = nullptr;
 	Label *end_label = nullptr;
-	Label *hint_label = nullptr;
 	bool end_shown = false;
 
 protected:
@@ -34,4 +33,4 @@ public:
 
 } // namespace godot
 
-#endif // INDIA_HUD_H
+#endif // BUSTER_HUD_H
