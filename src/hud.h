@@ -19,6 +19,7 @@ class GameHUD : public CanvasLayer {
 	ColorRect *smog_overlay = nullptr;
 	ColorRect *end_overlay = nullptr;
 	Label *end_label = nullptr;
+	Label *hint_label = nullptr;
 	bool end_shown = false;
 
 protected:

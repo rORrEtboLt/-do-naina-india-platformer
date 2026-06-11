@@ -9,6 +9,7 @@
 #include "level_builder.h"
 #include "moving_platform.h"
 #include "player.h"
+#include "touch_controls.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -28,6 +29,7 @@ void initialize_india_platformer(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<MovingPlatform>();
 	ClassDB::register_class<Backdrop>();
 	ClassDB::register_class<GameHUD>();
+	ClassDB::register_class<TouchControls>();
 	ClassDB::register_class<LevelBuilder>();
 }
 

@@ -1,6 +1,7 @@
 #include "dog_companion.h"
 
 #include "player.h"
+#include "touch_controls.h"
 
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/input.hpp>
@@ -23,7 +24,9 @@ void DogCompanion::scare() {
 	if (!scared) {
 		scared = true;
 		if (player) {
-			player->show_message("BOOM! The crackers terrified your dog. Go to him and press E.");
+			player->show_message(TouchControls::active()
+							? "BOOM! The crackers terrified your dog. Go to him and hold the heart button."
+							: "BOOM! The crackers terrified your dog. Go to him and press E.");
 		}
 	}
 }
@@ -43,7 +46,8 @@ void DogCompanion::_process(double p_delta) {
 
 	if (scared) {
 		// He freezes where the bang caught him, trembling, until you come back.
-		if (dist < 80.0 && Input::get_singleton()->is_physical_key_pressed(KEY_E)) {
+		bool comfort = Input::get_singleton()->is_physical_key_pressed(KEY_E) || TouchControls::action_pressed();
+		if (dist < 80.0 && comfort) {
 			scared = false;
 			heart_timer = 2.0;
 			player->note_dog_comforted();

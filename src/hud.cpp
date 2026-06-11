@@ -1,6 +1,7 @@
 #include "hud.h"
 
 #include "player.h"
+#include "touch_controls.h"
 
 #include <godot_cpp/classes/color_rect.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -58,12 +59,15 @@ void GameHUD::_ready() {
 	add_child(message_label);
 
 	// Controls hint
-	Label *hint = memnew(Label);
-	hint->set_position(Vector2(20, 682));
-	hint->add_theme_font_size_override("font_size", 16);
-	hint->add_theme_color_override("font_color", Color(1, 1, 1, 0.7));
-	hint->set_text("A/D or Arrows: move   Space/W: jump   E: comfort your dog");
-	add_child(hint);
+	hint_label = memnew(Label);
+	hint_label->set_position(Vector2(20, 682));
+	hint_label->add_theme_font_size_override("font_size", 16);
+	hint_label->add_theme_color_override("font_color", Color(1, 1, 1, 0.7));
+	hint_label->set_text("A/D or Arrows: move   Space/W: jump   E: comfort your dog");
+	add_child(hint_label);
+
+	// On-screen controls for touch devices
+	add_child(memnew(TouchControls));
 
 	// Ending screen (hidden until the summit)
 	end_overlay = memnew(ColorRect);
@@ -86,6 +90,10 @@ void GameHUD::_ready() {
 void GameHUD::_process(double p_delta) {
 	if (Engine::get_singleton()->is_editor_hint() || player == nullptr) {
 		return;
+	}
+
+	if (TouchControls::active()) {
+		hint_label->set_text("Hold the arrows to walk, the up button to jump, the heart to comfort your dog");
 	}
 
 	double hope = player->get_hope();

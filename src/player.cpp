@@ -1,5 +1,7 @@
 #include "player.h"
 
+#include "touch_controls.h"
+
 #include <godot_cpp/classes/camera2d.hpp>
 #include <godot_cpp/classes/collision_shape2d.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -67,10 +69,10 @@ void Player::_physics_process(double p_delta) {
 	} else {
 		Input *in = Input::get_singleton();
 		double dir = 0.0;
-		if (in->is_physical_key_pressed(KEY_LEFT) || in->is_physical_key_pressed(KEY_A)) {
+		if (in->is_physical_key_pressed(KEY_LEFT) || in->is_physical_key_pressed(KEY_A) || TouchControls::left_pressed()) {
 			dir -= 1.0;
 		}
-		if (in->is_physical_key_pressed(KEY_RIGHT) || in->is_physical_key_pressed(KEY_D)) {
+		if (in->is_physical_key_pressed(KEY_RIGHT) || in->is_physical_key_pressed(KEY_D) || TouchControls::right_pressed()) {
 			dir += 1.0;
 		}
 		double speed = 330.0 * (in_smog() ? 0.75 : 1.0); // smog makes every step heavier
@@ -80,7 +82,8 @@ void Player::_physics_process(double p_delta) {
 		}
 		bool jump = in->is_physical_key_pressed(KEY_SPACE) ||
 				in->is_physical_key_pressed(KEY_UP) ||
-				in->is_physical_key_pressed(KEY_W);
+				in->is_physical_key_pressed(KEY_W) ||
+				TouchControls::jump_pressed();
 		if (jump && is_on_floor()) {
 			vel.y = -650.0;
 		}
