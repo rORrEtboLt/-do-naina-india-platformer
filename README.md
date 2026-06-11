@@ -6,7 +6,7 @@ mountains that remind you why it is worth fighting for.
 
 The game does not look away from the worst, and it does not forget the best.
 
-**▶ Play in the browser:** https://rorretbolt.github.io/do-naina-india-platformer/
+**▶ Play in the browser:** https://rorretbolt.github.io/-do-naina-india-platformer/
 (deployed from `dist/` via GitHub Pages — see *Web build* below)
 
 ## The journey
