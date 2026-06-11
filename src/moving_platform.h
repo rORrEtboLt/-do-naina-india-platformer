@@ -1,12 +1,14 @@
 #ifndef INDIA_MOVING_PLATFORM_H
 #define INDIA_MOVING_PLATFORM_H
 
-#include <godot_cpp/classes/animatable_body2d.hpp>
+#include <godot_cpp/classes/animatable_body3d.hpp>
 
 namespace godot {
 
-class MovingPlatform : public AnimatableBody2D {
-	GDCLASS(MovingPlatform, AnimatableBody2D)
+class Node3D;
+
+class MovingPlatform : public AnimatableBody3D {
+	GDCLASS(MovingPlatform, AnimatableBody3D)
 
 public:
 	enum Style {
@@ -16,10 +18,11 @@ public:
 
 private:
 	int style = AUTO_RICKSHAW;
-	Vector2 move_offset = Vector2(150, 0);
+	Vector3 move_offset = Vector3(3, 0, 0);
 	double period = 3.0;
 	double anim_time = 0.0;
-	Vector2 base_pos;
+	Vector3 base_pos;
+	Node3D *visual = nullptr;
 
 protected:
 	static void _bind_methods();
@@ -27,9 +30,8 @@ protected:
 public:
 	void _ready() override;
 	void _physics_process(double p_delta) override;
-	void _draw() override;
 
-	void configure(int p_style, const Vector2 &p_move_offset, double p_period);
+	void configure(int p_style, const Vector3 &p_move_offset, double p_period);
 };
 
 } // namespace godot

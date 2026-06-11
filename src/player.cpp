@@ -1,12 +1,12 @@
 #include "player.h"
 
+#include "prims.h"
 #include "touch_controls.h"
 
-#include <godot_cpp/classes/camera2d.hpp>
-#include <godot_cpp/classes/collision_shape2d.hpp>
+#include <godot_cpp/classes/capsule_shape3d.hpp>
+#include <godot_cpp/classes/collision_shape3d.hpp>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/input.hpp>
-#include <godot_cpp/classes/rectangle_shape2d.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/math.hpp>
 
@@ -28,22 +28,27 @@ void Player::_ready() {
 	}
 	add_to_group("player");
 
-	CollisionShape2D *cs = memnew(CollisionShape2D);
-	Ref<RectangleShape2D> shape;
+	CollisionShape3D *cs = memnew(CollisionShape3D);
+	Ref<CapsuleShape3D> shape;
 	shape.instantiate();
-	shape->set_size(Vector2(26, 46));
+	shape->set_radius(0.32);
+	shape->set_height(1.5);
 	cs->set_shape(shape);
+	cs->set_position(Vector3(0, 0.75, 0));
 	add_child(cs);
 
-	Camera2D *cam = memnew(Camera2D);
-	cam->set_limit(SIDE_LEFT, 0);
-	cam->set_limit(SIDE_RIGHT, 11960);
-	cam->set_limit(SIDE_TOP, -2000);
-	cam->set_limit(SIDE_BOTTOM, 820);
-	cam->set_position_smoothing_enabled(true);
-	cam->set_position_smoothing_speed(6.0);
-	add_child(cam);
-	cam->make_current();
+	// The villager: saffron kurta, white trousers, dark hair. Faces +X.
+	visual = memnew(Node3D);
+	add_child(visual);
+	prims::box(visual, Vector3(0.16, 0.45, 0.16), Vector3(0.11, 0.225, 0.09), Color(0.96, 0.94, 0.88)); // legs
+	prims::box(visual, Vector3(0.16, 0.45, 0.16), Vector3(0.11, 0.225, -0.09), Color(0.96, 0.94, 0.88));
+	prims::box(visual, Vector3(0.42, 0.5, 0.4), Vector3(0, 0.7, 0), Color(0.93, 0.55, 0.15)); // kurta
+	prims::box(visual, Vector3(0.13, 0.42, 0.13), Vector3(0, 0.72, 0.26), Color(0.93, 0.55, 0.15)); // arms
+	prims::box(visual, Vector3(0.13, 0.42, 0.13), Vector3(0, 0.72, -0.26), Color(0.93, 0.55, 0.15));
+	prims::sphere(visual, 0.21, Vector3(0, 1.15, 0), Color(0.72, 0.5, 0.34)); // head
+	prims::box(visual, Vector3(0.34, 0.12, 0.36), Vector3(-0.03, 1.31, 0), Color(0.12, 0.08, 0.05)); // hair
+	prims::sphere(visual, 0.035, Vector3(0.19, 1.17, 0.08), Color(0.05, 0.05, 0.05)); // eyes
+	prims::sphere(visual, 0.035, Vector3(0.19, 1.17, -0.08), Color(0.05, 0.05, 0.05));
 }
 
 void Player::_physics_process(double p_delta) {
@@ -58,14 +63,14 @@ void Player::_physics_process(double p_delta) {
 		invuln_timer -= p_delta;
 	}
 
-	Vector2 vel = get_velocity();
-	vel.y += 1700.0 * p_delta;
-	if (vel.y > 1200.0) {
-		vel.y = 1200.0;
+	Vector3 vel = get_velocity();
+	vel.y -= 34.0 * p_delta;
+	if (vel.y < -24.0) {
+		vel.y = -24.0;
 	}
 
 	if (finished) {
-		vel.x = Math::move_toward((double)vel.x, 0.0, 1600.0 * p_delta);
+		vel.x = Math::move_toward((double)vel.x, 0.0, 32.0 * p_delta);
 	} else {
 		Input *in = Input::get_singleton();
 		double dir = 0.0;
@@ -75,7 +80,7 @@ void Player::_physics_process(double p_delta) {
 		if (in->is_physical_key_pressed(KEY_RIGHT) || in->is_physical_key_pressed(KEY_D) || TouchControls::right_pressed()) {
 			dir += 1.0;
 		}
-		double speed = 330.0 * (in_smog() ? 0.75 : 1.0); // smog makes every step heavier
+		double speed = 6.6 * (in_smog() ? 0.75 : 1.0); // smog makes every step heavier
 		vel.x = dir * speed;
 		if (dir != 0.0) {
 			facing = dir;
@@ -85,12 +90,26 @@ void Player::_physics_process(double p_delta) {
 				in->is_physical_key_pressed(KEY_W) ||
 				TouchControls::jump_pressed();
 		if (jump && is_on_floor()) {
-			vel.y = -650.0;
+			vel.y = 13.2;
 		}
 	}
 
+	vel.z = 0.0;
 	set_velocity(vel);
 	move_and_slide();
+
+	// Stay in the road's lane
+	Vector3 pos = get_global_position();
+	pos.z = 0.0;
+	set_global_position(pos);
+
+	if (visual) {
+		visual->set_rotation(Vector3(0, facing > 0 ? 0.0 : Math_PI, 0));
+		bool moving = Math::abs(get_velocity().x) > 0.5 && is_on_floor();
+		visual->set_position(Vector3(0, moving ? Math::abs(Math::sin(anim_time * 9.0)) * 0.06 : 0.0, 0));
+		// Hit flash
+		visual->set_visible(!(invuln_timer > 0.0 && Math::fmod(anim_time, 0.2) < 0.1));
+	}
 
 	if (in_smog() && !finished) {
 		smog_tick += p_delta;
@@ -100,11 +119,9 @@ void Player::_physics_process(double p_delta) {
 		}
 	}
 
-	if (get_global_position().y > 950.0 && !finished) {
+	if (get_global_position().y < -6.0 && !finished) {
 		respawn("You fell! Mind the open pits.");
 	}
-
-	queue_redraw();
 }
 
 void Player::add_hope(double p_amount, const String &p_msg) {
@@ -127,15 +144,15 @@ void Player::hazard_hit(double p_damage, const String &p_msg, double p_knock_dir
 	}
 	invuln_timer = 1.2;
 	add_hope(-p_damage, p_msg);
-	Vector2 vel = get_velocity();
-	vel.x = 320.0 * p_knock_dir;
-	vel.y = -340.0;
+	Vector3 vel = get_velocity();
+	vel.x = 6.4 * p_knock_dir;
+	vel.y = 7.0;
 	set_velocity(vel);
 }
 
 void Player::respawn(const String &p_msg) {
 	set_global_position(respawn_point);
-	set_velocity(Vector2());
+	set_velocity(Vector3());
 	invuln_timer = 1.5;
 	add_hope(-5.0, p_msg);
 }
@@ -146,35 +163,4 @@ void Player::finish() {
 	}
 	finished = true;
 	show_message("You are free.");
-}
-
-void Player::_draw() {
-	// Hit flash: blink while invulnerable.
-	if (invuln_timer > 0.0 && Math::fmod(anim_time, 0.2) < 0.1) {
-		return;
-	}
-
-	double f = facing;
-	bool moving = Math::abs(get_velocity().x) > 10.0;
-	double leg = moving ? Math::sin(anim_time * 12.0) * 6.0 : 0.0;
-
-	Color skin(0.72, 0.5, 0.34);
-	Color kurta(0.93, 0.55, 0.15); // saffron kurta
-	Color trousers(0.96, 0.94, 0.88);
-	Color hair(0.12, 0.08, 0.05);
-
-	// Legs
-	draw_rect(Rect2(-9 + leg * 0.4, 8, 7, 15), trousers);
-	draw_rect(Rect2(2 - leg * 0.4, 8, 7, 15), trousers);
-	// Body (kurta)
-	draw_rect(Rect2(-11, -12, 22, 22), kurta);
-	// Arms
-	draw_rect(Rect2(f > 0 ? 9 : -13, -10, 4, 16), kurta);
-	// Head
-	draw_circle(Vector2(0, -19), 8.0, skin);
-	// Hair
-	draw_rect(Rect2(-8, -28, 16, 6), hair);
-	// Eyes face the way you walk
-	draw_circle(Vector2(3 * f, -20), 1.5, Color(0.05, 0.05, 0.05));
-	draw_circle(Vector2(6 * f, -20), 1.5, Color(0.05, 0.05, 0.05));
 }

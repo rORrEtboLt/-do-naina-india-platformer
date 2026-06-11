@@ -1,8 +1,11 @@
 # Do Naina — Two Eyes of India
 
-A 2D platformer built with **Godot 4 + C++ (GDExtension)**. You and your loyal
+A 3D platformer built with **Godot 4 + C++ (GDExtension)**. You and your loyal
 indie dog walk across India — from a city drowning in its problems to the
-mountains that remind you why it is worth fighting for.
+mountains that remind you why it is worth fighting for. Classic side-on
+platforming (2.5D) through a fully 3D world whose sky, fog and sun clear from
+smog-brown to Himalayan blue as you travel. All art is procedural — every
+character, vehicle and temple is assembled from primitive meshes in C++.
 
 The game does not look away from the worst, and it does not forget the best.
 
@@ -102,13 +105,15 @@ india-platformer/
 │   ├── collectible.cpp     # mangoes, plastic (clean-up), wood carvings
 │   ├── checkpoint.cpp      # yoga checkpoints + the summit finish
 │   ├── moving_platform.cpp # autorickshaw & painted lorry rides
-│   ├── backdrop.cpp        # parallax sky: smog city skyline → blue Himalaya
+│   ├── touch_controls.cpp  # on-screen controls for phones
+│   ├── prims.h             # box/sphere/cylinder builders for the art style
 │   ├── hud.cpp             # Hope bar, messages, smog overlay, ending screen
-│   └── level_builder.cpp   # constructs the whole level + draws world & decor
+│   └── level_builder.cpp   # builds the 3D world + drives sky/fog/sun progression
 └── project/                # the Godot project (open this in the editor)
     ├── project.godot
     ├── main.tscn
     └── bin/india_platformer.gdextension
 ```
 
-All art is procedural (drawn with `_draw()` primitives) — no assets needed.
+All art is procedural (primitive meshes + materials built in C++) — no assets
+needed.

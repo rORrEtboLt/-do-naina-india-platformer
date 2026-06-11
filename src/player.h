@@ -1,15 +1,19 @@
 #ifndef INDIA_PLAYER_H
 #define INDIA_PLAYER_H
 
-#include <godot_cpp/classes/character_body2d.hpp>
+#include <godot_cpp/classes/character_body3d.hpp>
 
 namespace godot {
 
-class Player : public CharacterBody2D {
-	GDCLASS(Player, CharacterBody2D)
+class Node3D;
+
+// 2.5D platforming in a 3D world: the player runs and jumps along the X axis
+// (Z is locked to the road's centre lane).
+class Player : public CharacterBody3D {
+	GDCLASS(Player, CharacterBody3D)
 
 	double hope = 50.0;
-	Vector2 respawn_point = Vector2(120, 520);
+	Vector3 respawn_point = Vector3(2.4, 1.5, 0);
 	String message;
 	double message_timer = 0.0;
 	double invuln_timer = 0.0;
@@ -21,19 +25,20 @@ class Player : public CharacterBody2D {
 	int plastic_cleaned = 0;
 	int dog_comforted = 0;
 
+	Node3D *visual = nullptr;
+
 protected:
 	static void _bind_methods();
 
 public:
 	void _ready() override;
 	void _physics_process(double p_delta) override;
-	void _draw() override;
 
 	void add_hope(double p_amount, const String &p_msg);
 	void show_message(const String &p_msg);
 	void hazard_hit(double p_damage, const String &p_msg, double p_knock_dir);
 	void respawn(const String &p_msg);
-	void set_respawn_point(const Vector2 &p_point) { respawn_point = p_point; }
+	void set_respawn_point(const Vector3 &p_point) { respawn_point = p_point; }
 	void enter_smog() { smog_count++; }
 	void exit_smog() { smog_count = (smog_count > 0) ? smog_count - 1 : 0; }
 	bool in_smog() const { return smog_count > 0; }

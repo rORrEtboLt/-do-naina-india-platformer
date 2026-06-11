@@ -1,6 +1,5 @@
 #include "register_types.h"
 
-#include "backdrop.h"
 #include "checkpoint.h"
 #include "collectible.h"
 #include "dog_companion.h"
@@ -27,7 +26,6 @@ void initialize_india_platformer(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<Collectible>();
 	ClassDB::register_class<Checkpoint>();
 	ClassDB::register_class<MovingPlatform>();
-	ClassDB::register_class<Backdrop>();
 	ClassDB::register_class<GameHUD>();
 	ClassDB::register_class<TouchControls>();
 	ClassDB::register_class<LevelBuilder>();

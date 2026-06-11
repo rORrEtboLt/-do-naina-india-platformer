@@ -1,12 +1,14 @@
 #ifndef INDIA_COLLECTIBLE_H
 #define INDIA_COLLECTIBLE_H
 
-#include <godot_cpp/classes/area2d.hpp>
+#include <godot_cpp/classes/area3d.hpp>
 
 namespace godot {
 
-class Collectible : public Area2D {
-	GDCLASS(Collectible, Area2D)
+class Node3D;
+
+class Collectible : public Area3D {
+	GDCLASS(Collectible, Area3D)
 
 public:
 	enum Type {
@@ -18,6 +20,7 @@ public:
 private:
 	int type = FRUIT;
 	double anim_time = 0.0;
+	Node3D *visual = nullptr;
 
 protected:
 	static void _bind_methods();
@@ -25,10 +28,9 @@ protected:
 public:
 	void _ready() override;
 	void _process(double p_delta) override;
-	void _draw() override;
 
 	void configure(int p_type) { type = p_type; }
-	void on_body_entered(Node2D *p_body);
+	void on_body_entered(Node3D *p_body);
 };
 
 } // namespace godot

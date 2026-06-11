@@ -1,6 +1,7 @@
 #include "dog_companion.h"
 
 #include "player.h"
+#include "prims.h"
 #include "touch_controls.h"
 
 #include <godot_cpp/classes/engine.hpp>
@@ -18,6 +19,29 @@ void DogCompanion::_ready() {
 		return;
 	}
 	add_to_group("dog");
+
+	// A lean desi street dog, facing +X
+	Color fur(0.62, 0.45, 0.28);
+	Color dark(0.35, 0.24, 0.14);
+	body = memnew(Node3D);
+	add_child(body);
+	prims::box(body, Vector3(0.6, 0.26, 0.24), Vector3(0, 0.34, 0), fur); // torso
+	prims::box(body, Vector3(0.08, 0.22, 0.08), Vector3(0.22, 0.11, 0.08), dark); // legs
+	prims::box(body, Vector3(0.08, 0.22, 0.08), Vector3(0.22, 0.11, -0.08), dark);
+	prims::box(body, Vector3(0.08, 0.22, 0.08), Vector3(-0.22, 0.11, 0.08), dark);
+	prims::box(body, Vector3(0.08, 0.22, 0.08), Vector3(-0.22, 0.11, -0.08), dark);
+	prims::sphere(body, 0.15, Vector3(0.36, 0.5, 0), fur); // head
+	prims::box(body, Vector3(0.06, 0.14, 0.05), Vector3(0.3, 0.66, 0.07), dark); // perked ears
+	prims::box(body, Vector3(0.06, 0.14, 0.05), Vector3(0.3, 0.66, -0.07), dark);
+	prims::sphere(body, 0.045, Vector3(0.5, 0.5, 0), Color(0.1, 0.1, 0.1)); // nose
+	prims::sphere(body, 0.03, Vector3(0.45, 0.56, 0.08), Color(0, 0, 0)); // eyes
+	prims::sphere(body, 0.03, Vector3(0.45, 0.56, -0.08), Color(0, 0, 0));
+	tail = prims::box(body, Vector3(0.26, 0.05, 0.05), Vector3(-0.4, 0.46, 0), dark);
+
+	alarm = prims::box(this, Vector3(0.1, 0.34, 0.1), Vector3(0, 1.15, 0), Color(0.9, 0.2, 0.1), 1.0, true);
+	alarm->set_visible(false);
+	heart = prims::sphere(this, 0.12, Vector3(0, 1.1, 0), Color(0.95, 0.25, 0.4), 1.0, true);
+	heart->set_visible(false);
 }
 
 void DogCompanion::scare() {
@@ -40,89 +64,53 @@ void DogCompanion::_process(double p_delta) {
 		heart_timer -= p_delta;
 	}
 
-	Vector2 pos = get_global_position();
-	Vector2 ppos = player->get_global_position();
+	Vector3 pos = get_global_position();
+	Vector3 ppos = player->get_global_position();
 	double dist = pos.distance_to(ppos);
 
 	if (scared) {
 		// He freezes where the bang caught him, trembling, until you come back.
 		bool comfort = Input::get_singleton()->is_physical_key_pressed(KEY_E) || TouchControls::action_pressed();
-		if (dist < 80.0 && comfort) {
+		if (dist < 1.6 && comfort) {
 			scared = false;
 			heart_timer = 2.0;
 			player->note_dog_comforted();
 			player->add_hope(6.0, "You knelt down and held him. He licks your hand. (+6 hope)");
-		} else if (dist > 1400.0) {
-			// Too far away — he gathers his courage and bolts after you.
+		} else if (dist > 28.0) {
+			// Too far away - he gathers his courage and bolts after you.
 			scared = false;
-			set_global_position(ppos + Vector2(-60.0 * player->get_facing(), 0));
+			set_global_position(ppos + Vector3(-1.2 * player->get_facing(), 0, 0));
+		}
+		if (body) {
+			body->set_position(Vector3(Math::sin(anim_time * 40.0) * 0.03, 0, 0));
 		}
 	} else {
-		Vector2 target = ppos + Vector2(-52.0 * player->get_facing(), 12.0);
+		Vector3 target = ppos + Vector3(-1.1 * player->get_facing(), 0, 0.35);
 		double k = 1.0 - Math::exp(-4.5 * p_delta);
-		Vector2 next = pos.lerp(target, k);
-		if (Math::abs(next.x - pos.x) > 0.5) {
+		Vector3 next = pos.lerp(target, k);
+		if (Math::abs(next.x - pos.x) > 0.01) {
 			facing = (next.x > pos.x) ? 1.0 : -1.0;
 		}
 		set_global_position(next);
+		if (body) {
+			body->set_position(Vector3());
+		}
 	}
 
-	queue_redraw();
-}
-
-void DogCompanion::_draw() {
-	double f = facing;
-	Vector2 shake;
-	if (scared) {
-		shake = Vector2(Math::sin(anim_time * 40.0) * 2.0, 0);
+	if (body) {
+		body->set_rotation(Vector3(0, facing > 0 ? 0.0 : Math_PI, 0));
 	}
-
-	Color fur(0.62, 0.45, 0.28); // desi street-dog brown
-	Color dark(0.35, 0.24, 0.14);
-
-	// Tail: tucked when scared, wagging when happy
-	if (scared) {
-		draw_line(Vector2(-14 * f, 2) + shake, Vector2(-16 * f, 10) + shake, dark, 3.0);
-	} else {
-		double wag = Math::sin(anim_time * 10.0) * 5.0;
-		draw_line(Vector2(-14 * f, 0) + shake, Vector2(-20 * f, -8 + wag) + shake, dark, 3.0);
+	if (tail) {
+		// Wags when happy, tucked when scared
+		tail->set_rotation(Vector3(0, scared ? 0.0 : Math::sin(anim_time * 10.0) * 0.6, scared ? -0.9 : 0.0));
 	}
-	// Legs
-	double trot = scared ? 0.0 : Math::sin(anim_time * 12.0) * 3.0;
-	draw_rect(Rect2(Vector2(-10 + trot * 0.3, 6) + shake, Vector2(3, 8)), dark);
-	draw_rect(Rect2(Vector2(6 - trot * 0.3, 6) + shake, Vector2(3, 8)), dark);
-	// Body
-	draw_rect(Rect2(Vector2(-13, -6) + shake, Vector2(26, 13)), fur);
-	// Head
-	draw_circle(Vector2(13 * f, -8) + shake, 7.0, fur);
-	// Ears (perked normally, flat when scared)
-	if (scared) {
-		draw_rect(Rect2(Vector2(13 * f - 6, -12) + shake, Vector2(4, 3)), dark);
-	} else {
-		draw_rect(Rect2(Vector2(13 * f - 5, -18) + shake, Vector2(3, 7)), dark);
-		draw_rect(Rect2(Vector2(13 * f + 1, -18) + shake, Vector2(3, 7)), dark);
+	if (alarm) {
+		alarm->set_visible(scared);
 	}
-	// Eye + nose
-	draw_circle(Vector2(15 * f, -9) + shake, 1.4, Color(0, 0, 0));
-	draw_circle(Vector2(19 * f, -7) + shake, 1.8, Color(0.1, 0.1, 0.1));
-
-	if (scared) {
-		// Fear mark above his head
-		Color alarm(0.9, 0.2, 0.1);
-		draw_rect(Rect2(Vector2(-2, -34) + shake, Vector2(4, 10)), alarm);
-		draw_rect(Rect2(Vector2(-2, -21) + shake, Vector2(4, 4)), alarm);
-	} else if (heart_timer > 0.0) {
-		// A little love after being comforted
-		Color love(0.95, 0.25, 0.4, Math::clamp(heart_timer, 0.0, 1.0));
-		double y = -30.0 - (2.0 - heart_timer) * 8.0;
-		draw_circle(Vector2(-3, y), 3.5, love);
-		draw_circle(Vector2(3, y), 3.5, love);
-		PackedVector2Array tri;
-		tri.push_back(Vector2(-6, y + 1.5));
-		tri.push_back(Vector2(6, y + 1.5));
-		tri.push_back(Vector2(0, y + 9));
-		PackedColorArray cols;
-		cols.push_back(love);
-		draw_polygon(tri, cols);
+	if (heart) {
+		heart->set_visible(heart_timer > 0.0);
+		if (heart_timer > 0.0) {
+			heart->set_position(Vector3(0, 1.1 + (2.0 - heart_timer) * 0.4, 0));
+		}
 	}
 }
