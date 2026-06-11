@@ -6,6 +6,9 @@ mountains that remind you why it is worth fighting for.
 
 The game does not look away from the worst, and it does not forget the best.
 
+**▶ Play in the browser:** https://rorretbolt.github.io/do-naina-india-platformer/
+(deployed from `dist/` via GitHub Pages — see *Web build* below)
+
 ## The journey
 
 **The hard truths (first half — the grey city)**
@@ -42,18 +45,18 @@ hits zero, the game gently refuses to let you give up.
 - **Space / W / Up** — jump
 - **E** — comfort your scared dog (stand close to him)
 
-## Building
+## Building (desktop)
 
-Requires: Godot **4.2+**, a C++17 compiler, Python 3 + SCons.
+Requires: Godot **4.3+**, a C++17 compiler, Python 3 + SCons.
 
 ```bash
 cd india-platformer
-git clone -b 4.2 --depth 1 https://github.com/godotengine/godot-cpp
+git clone -b 4.3 --depth 1 https://github.com/godotengine/godot-cpp
 scons target=template_debug -j$(nproc)        # builds into project/bin/
 ```
 
-Then open `project/project.godot` in Godot 4.2+ and press **Play** (F5), or run
-headless-less from CLI:
+Then open `project/project.godot` in Godot 4.3+ and press **Play** (F5), or run
+from CLI:
 
 ```bash
 godot --path project
@@ -61,6 +64,30 @@ godot --path project
 
 > Note: open the editor only **after** building — the scene uses C++ node types
 > from the compiled extension.
+
+## Web build
+
+The C++ is compiled to WebAssembly with Emscripten and exported with Godot's
+web templates (GDExtension on the web needs Godot **4.3+**; this build uses the
+*no-threads* variant so it runs on GitHub Pages without cross-origin-isolation
+headers).
+
+```bash
+# 1. Emscripten (3.1.64 matches the official 4.3 templates)
+git clone --depth 1 https://github.com/emscripten-core/emsdk && cd emsdk
+./emsdk install 3.1.64 && ./emsdk activate 3.1.64 && source emsdk_env.sh && cd ..
+
+# 2. Compile the extension to wasm
+scons platform=web target=template_release threads=no -j$(nproc)
+
+# 3. Export (needs Godot 4.3 editor + web export templates installed)
+godot --headless --path project --import
+godot --headless --path project --export-release "Web" ../dist/index.html
+```
+
+The result in `dist/` is a static site. The included GitHub Actions workflow
+(`.github/workflows/deploy-pages.yml`) publishes `dist/` to the `gh-pages`
+branch on every push to `main`, which serves it on GitHub Pages.
 
 ## Project structure
 
