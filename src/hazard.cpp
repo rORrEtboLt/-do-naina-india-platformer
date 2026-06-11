@@ -178,7 +178,7 @@ void Hazard::_draw() {
 		case SMOG: {
 			draw_rect(Rect2(-h, size), Color(0.5, 0.48, 0.42, 0.30));
 			for (int i = 0; i < 6; i++) {
-				double cx = -h.x + Math::fposmod(i * size.x / 6.0 + anim_time * 25.0, size.x);
+				double cx = -h.x + Math::fposmod(i * size.x / 6.0 + anim_time * 25.0, (double)size.x);
 				draw_circle(Vector2(cx, -h.y * 0.4 + Math::sin(i * 2.0) * h.y * 0.4), 28.0, Color(0.55, 0.52, 0.46, 0.18));
 			}
 			break;

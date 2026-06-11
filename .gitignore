@@ -1,3 +1,8 @@
+# The web export in dist/ is committed (FarmMargin's root .gitignore excludes
+# dist/, so re-include it here)
+!dist/
+!dist/**
+
 godot-cpp/
 .sconsign*.dblite
 *.o

@@ -97,7 +97,7 @@ void GameHUD::_process(double p_delta) {
 
 	double target = player->in_smog() ? 0.22 : 0.0;
 	Color sc = smog_overlay->get_color();
-	sc.a = Math::move_toward(sc.a, target, p_delta * 0.5);
+	sc.a = Math::move_toward((double)sc.a, target, p_delta * 0.5);
 	smog_overlay->set_color(sc);
 
 	if (player->is_finished()) {
@@ -115,7 +115,7 @@ void GameHUD::_process(double p_delta) {
 			end_label->set_text(text);
 		}
 		Color ec = end_overlay->get_color();
-		ec.a = Math::move_toward(ec.a, 0.65, p_delta * 0.4);
+		ec.a = Math::move_toward((double)ec.a, 0.65, p_delta * 0.4);
 		end_overlay->set_color(ec);
 	}
 }

@@ -63,7 +63,7 @@ void Player::_physics_process(double p_delta) {
 	}
 
 	if (finished) {
-		vel.x = Math::move_toward(vel.x, 0.0, 1600.0 * p_delta);
+		vel.x = Math::move_toward((double)vel.x, 0.0, 1600.0 * p_delta);
 	} else {
 		Input *in = Input::get_singleton();
 		double dir = 0.0;
