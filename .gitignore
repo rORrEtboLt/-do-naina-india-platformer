@@ -1,0 +1,13 @@
+godot-cpp/
+.sconsign*.dblite
+*.o
+*.os
+*.obj
+*.so
+*.dll
+*.dylib
+project/.godot/
+project/bin/*.so
+project/bin/*.dll
+project/bin/*.framework/
+compile_commands.json
